@@ -1,0 +1,29 @@
+name: Check No Play Services
+
+on:
+  push:
+    branches:
+      - android-no-play-services
+  pull_request:
+    branches:
+      - android-no-play-services
+  workflow_dispatch:
+
+jobs:
+  check-no-play-services:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Check for Google Play Services dependencies
+        run: bash apps/android/scripts/check-no-play-services.sh
