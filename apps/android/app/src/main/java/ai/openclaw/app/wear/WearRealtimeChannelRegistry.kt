@@ -4,8 +4,6 @@ import ai.openclaw.wear.shared.WearProtocol
 import ai.openclaw.wear.shared.WearRealtimeAudioFrameType
 import ai.openclaw.wear.shared.WearRealtimeAudioFraming
 import android.content.Context
-import com.google.android.gms.wearable.ChannelClient
-import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -42,39 +40,29 @@ internal data class WearRealtimeChannelResources(
   val output: OutputStream,
 )
 
+internal interface WearChannelHandle {
+  val nodeId: String
+  val path: String
+}
+
 internal interface WearRealtimeChannelTransport {
-  suspend fun open(channel: ChannelClient.Channel): WearRealtimeChannelResources?
+  suspend fun open(channel: WearChannelHandle): WearRealtimeChannelResources?
 
   suspend fun close(
-    channel: ChannelClient.Channel,
+    channel: WearChannelHandle,
     resources: WearRealtimeChannelResources?,
   )
 }
 
-private class GoogleWearRealtimeChannelTransport(
-  context: Context,
-) : WearRealtimeChannelTransport {
-  private val client = Wearable.getChannelClient(context.applicationContext)
-
-  override suspend fun open(channel: ChannelClient.Channel): WearRealtimeChannelResources? {
-    val input = runCatching { client.getInputStream(channel).awaitWearTask() }.getOrNull()
-    val output = runCatching { client.getOutputStream(channel).awaitWearTask() }.getOrNull()
-    if (input == null || output == null) {
-      input.closeQuietly()
-      output.closeQuietly()
-      runCatching { client.close(channel).awaitWearTask() }
-      return null
-    }
-    return WearRealtimeChannelResources(input, output)
-  }
+private class NoOpWearRealtimeChannelTransport : WearRealtimeChannelTransport {
+  override suspend fun open(channel: WearChannelHandle): WearRealtimeChannelResources? = null
 
   override suspend fun close(
-    channel: ChannelClient.Channel,
+    channel: WearChannelHandle,
     resources: WearRealtimeChannelResources?,
   ) {
     resources?.input.closeQuietly()
     resources?.output.closeQuietly()
-    runCatching { client.close(channel).awaitWearTask() }
   }
 }
 
@@ -108,9 +96,10 @@ internal class WearRealtimeChannelRegistry(
     data object Superseded : ChannelClaimSelection
   }
 
+  @Suppress("UNUSED_PARAMETER")
   constructor(context: Context, scope: CoroutineScope) : this(
     scope,
-    GoogleWearRealtimeChannelTransport(context),
+    NoOpWearRealtimeChannelTransport(),
   )
 
   private val lifecycleMutex = Mutex()
@@ -126,7 +115,7 @@ internal class WearRealtimeChannelRegistry(
   private val openingConnectionsByNode = mutableMapOf<String, Int>()
 
   fun accept(
-    channel: ChannelClient.Channel,
+    channel: WearChannelHandle,
     appendAudio: (owner: WearRealtimeAttemptOwner, payload: ByteArray) -> Unit,
     stopTalk: suspend (owner: WearRealtimeAttemptOwner) -> Unit,
   ) {
@@ -495,7 +484,7 @@ internal class WearRealtimeChannelRegistry(
   }
 
   private class Connection(
-    val channel: ChannelClient.Channel,
+    val channel: WearChannelHandle,
     val resources: WearRealtimeChannelResources,
     val generation: Long,
     val stopTalk: suspend (owner: WearRealtimeAttemptOwner) -> Unit,

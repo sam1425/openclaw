@@ -140,11 +140,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.google.mlkit.vision.barcode.BarcodeScanner
-import com.google.mlkit.vision.barcode.BarcodeScannerOptions
-import com.google.mlkit.vision.barcode.BarcodeScanning
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.common.InputImage
+import ai.openclaw.app.ui.SetupBarcodeInputImage as InputImage
+import ai.openclaw.app.ui.SetupBarcodeScanner as BarcodeScanner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -1398,11 +1395,6 @@ private fun SetupScanErrorDialog(
     }
   }
 }
-
-internal fun createSetupBarcodeScanner(): BarcodeScanner =
-  BarcodeScanning.getClient(
-    BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build(),
-  )
 
 @Composable
 internal fun SetupQrScanner(

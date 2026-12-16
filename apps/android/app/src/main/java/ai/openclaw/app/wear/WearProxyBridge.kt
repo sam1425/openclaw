@@ -7,11 +7,7 @@ import ai.openclaw.wear.shared.WearMessage
 import ai.openclaw.wear.shared.WearProtocol
 import ai.openclaw.wear.shared.WearProtocolCodec
 import ai.openclaw.wear.shared.WearRpcError
-import android.content.Context
 import android.os.SystemClock
-import com.google.android.gms.tasks.Task
-import com.google.android.gms.wearable.CapabilityClient
-import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +25,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 import java.util.UUID
-import java.util.concurrent.Executor
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -45,31 +40,16 @@ internal fun interface WearPeerResolver {
   suspend fun reachableWatchNodeIds(): Set<String>
 }
 
-internal class GoogleWearMessageSender(
-  context: Context,
-) : WearMessageSender {
-  private val messageClient = Wearable.getMessageClient(context.applicationContext)
-
+internal class NoOpWearMessageSender : WearMessageSender {
   override suspend fun send(
     nodeId: String,
     path: String,
     data: ByteArray,
-  ) {
-    messageClient.sendMessage(nodeId, path, data).awaitWearTask()
-  }
+  ) = Unit
 }
 
-internal class GoogleWearPeerResolver(
-  context: Context,
-) : WearPeerResolver {
-  private val capabilityClient = Wearable.getCapabilityClient(context.applicationContext)
-
-  override suspend fun reachableWatchNodeIds(): Set<String> =
-    capabilityClient
-      .getCapability(WearProtocol.WATCH_CAPABILITY, CapabilityClient.FILTER_REACHABLE)
-      .awaitWearTask()
-      .nodes
-      .mapTo(linkedSetOf()) { it.id }
+internal class NoOpWearPeerResolver : WearPeerResolver {
+  override suspend fun reachableWatchNodeIds(): Set<String> = emptySet()
 }
 
 internal class WearProxyBridge(
@@ -576,18 +556,3 @@ internal class WearChatStreamProjector {
 }
 
 internal class WearTaskCanceledException : IllegalStateException("Wear message task was canceled")
-
-private val directTaskExecutor = Executor(Runnable::run)
-
-internal suspend fun <T> Task<T>.awaitWearTask(): T =
-  suspendCancellableCoroutine { continuation ->
-    addOnSuccessListener(directTaskExecutor) { value ->
-      if (continuation.isActive) continuation.resume(value)
-    }
-    addOnFailureListener(directTaskExecutor) { error ->
-      if (continuation.isActive) continuation.resumeWithException(error)
-    }
-    addOnCanceledListener(directTaskExecutor) {
-      if (continuation.isActive) continuation.resumeWithException(WearTaskCanceledException())
-    }
-  }

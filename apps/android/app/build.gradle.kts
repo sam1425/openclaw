@@ -563,7 +563,6 @@ dependencies {
   androidTestImplementation(composeBom)
 
   implementation(project(":wear-shared"))
-  implementation(libs.play.services.wearable)
 
   implementation(libs.androidx.core.ktx)
   // AppCompat owns per-app locale persistence and Activity recreation on API 31-32.
@@ -615,7 +614,7 @@ dependencies {
   implementation(libs.androidx.camera.lifecycle)
   implementation(libs.androidx.camera.view)
   implementation(libs.androidx.camera.video)
-  implementation(libs.barcode.scanning)
+  implementation(libs.zxing.core)
 
   // Unicast DNS-SD (Wide-Area Bonjour) for tailnet discovery domains.
   implementation(libs.dnsjava)

@@ -3,8 +3,8 @@ package ai.openclaw.app
 import ai.openclaw.app.chat.ToolDisplayConfig
 import ai.openclaw.app.i18n.NativeStringResources
 import ai.openclaw.app.i18n.notifyNativeLocaleChanged
-import ai.openclaw.app.wear.GoogleWearMessageSender
-import ai.openclaw.app.wear.GoogleWearPeerResolver
+import ai.openclaw.app.wear.NoOpWearMessageSender
+import ai.openclaw.app.wear.NoOpWearPeerResolver
 import ai.openclaw.app.wear.WearProxyBridge
 import ai.openclaw.app.wear.WearRealtimeChannelRegistry
 import android.app.Application
@@ -46,8 +46,8 @@ class NodeApp : Application() {
   internal val wearProxyBridge: WearProxyBridge by lazy {
     WearProxyBridge(
       scope = runtimeScope,
-      sender = GoogleWearMessageSender(this),
-      peerResolver = GoogleWearPeerResolver(this),
+      sender = NoOpWearMessageSender(),
+      peerResolver = NoOpWearPeerResolver(),
       handleRequest = { sourceNodeId, request ->
         ensureBackgroundRuntime().handleWearProxyRequest(sourceNodeId, request)
       },

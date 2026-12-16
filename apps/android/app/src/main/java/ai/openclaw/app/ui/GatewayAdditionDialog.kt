@@ -43,7 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.google.mlkit.vision.common.InputImage
+import ai.openclaw.app.ui.SetupBarcodeInputImage as InputImage
 import java.util.concurrent.atomic.AtomicBoolean
 
 private sealed interface GatewayAdditionStep {

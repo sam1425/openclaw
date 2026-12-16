@@ -1,6 +1,11 @@
-## OpenClaw Android App
+## OpenClaw Android App (No Google Play Services Fork)
 
-OpenClaw Android is the officially released Google Play app. It connects to an OpenClaw Gateway as a companion node for chat, voice, approvals, screen, and device-aware automation.
+> **Note:** This fork removes all Google Play Services and ML Kit dependencies from the Android app (`:app`):
+> - Replaced `com.google.mlkit:barcode-scanning` with pure-Java `com.google.zxing:core` for QR code scanning (`SetupBarcodeScanner.kt`).
+> - Removed `com.google.android.gms:play-services-wearable` and stubbed Wear OS Data Layer transport (`NoOpWearMessageSender`, `NoOpWearPeerResolver`, `NoOpWearRealtimeChannelTransport`).
+> - Excluded the `:wear` module from `settings.gradle.kts` and removed `WearProxyListenerService` from `AndroidManifest.xml`.
+
+OpenClaw Android connects to an OpenClaw Gateway as a companion node for chat, voice, approvals, screen, and device-aware automation.
 
 ### App features
 
